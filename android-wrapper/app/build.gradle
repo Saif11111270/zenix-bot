@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.zenix.link'
+  compileSdk 34
+  defaultConfig { applicationId "com.zenix.link"; minSdk 23; targetSdk 34; versionCode 2; versionName "2.0" }
+  buildTypes { release { minifyEnabled false } }
+}
+dependencies { implementation 'androidx.appcompat:appcompat:1.7.0' }

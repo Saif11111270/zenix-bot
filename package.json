@@ -1,0 +1,14 @@
+{
+  "name": "zenix-bot",
+  "version": "2.0.0",
+  "description": "Zenix WhatsApp Bot with Full Dark Dashboard & Auto APK Builder",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "pino": "^9.0.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

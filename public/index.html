@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ZENIX — لوحة التحكم الكاملة</title>
+  <style>
+    :root{--bg:#07090f;--panel:#111625;--line:#222b45;--accent:#7c3aed;--text:#f3f4f6;--muted:#9ca3af}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:var(--bg);color:var(--text)}
+    .app{display:flex;min-height:100vh}
+    .side{width:220px;background:#0c101b;border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
+    .brand{font-size:20px;font-weight:800;color:#a78bfa;margin-bottom:10px}
+    .nav{background:transparent;color:var(--muted);border:1px solid transparent;padding:10px 12px;border-radius:10px;text-align:right;cursor:pointer;font-size:14px}
+    .nav.active,.nav:hover{background:var(--panel);color:#fff;border-color:var(--line)}
+    .main{flex:1;padding:20px;max-width:900px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+    input,button{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font-size:14px;margin-top:8px}
+    input{background:#090d16;color:#fff}
+    button.primary{background:var(--accent);border:none;color:#fff;font-weight:700;cursor:pointer}
+    .code{font-size:28px;font-weight:800;letter-spacing:4px;color:#a78bfa;text-align:center;padding:12px}
+    .tab{display:none}.tab.active{display:block}
+    @media(max-width:720px){.app{flex-direction:column}.side{width:100%;flex-direction:row;overflow-x:auto;border-left:none;border-bottom:1px solid var(--line)}.nav{white-space:nowrap}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">⚡ ZENIX</div>
+    <button class="nav active" onclick="openTab('home',this)">الرئيسية</button>
+    <button class="nav" onclick="openTab('setup',this)">التنصيب والربط</button>
+    <button class="nav" onclick="openTab('numbers',this)">الأرقام</button>
+    <button class="nav" onclick="openTab('stats',this)">الإحصائيات</button>
+    <button class="nav" onclick="openTab('cmds',this)">الأوامر</button>
+    <button class="nav" onclick="openTab('auto',this)">الردود التلقائية</button>
+    <button class="nav" onclick="openTab('guard',this)">الحماية</button>
+    <button class="nav" onclick="openTab('games',this)">الألعاب</button>
+  </aside>
+  <main class="main">
+    <section id="home" class="tab active">
+      <div class="grid">
+        <div class="card"><div style="color:var(--muted)">الحالة</div><h3 id="st">-</h3></div>
+        <div class="card"><div style="color:var(--muted)">الرسائل</div><h3 id="msgs">0</h3></div>
+        <div class="card"><div style="color:var(--muted)">الأوامر</div><h3 id="cmdsCnt">0</h3></div>
+      </div>
+      <div class="card"><b>كود الربط الحالي:</b><div class="code" id="code">--------</div><div id="err" style="color:#f87171"></div></div>
+    </section>
+
+    <section id="setup" class="tab">
+      <div class="card">
+        <h3>ربط رقم واتساب</h3>
+        <input id="phone" placeholder="مثال: 201279712980" />
+        <button class="primary" id="pairBtn" onclick="pair()">توليد كود الربط</button>
+      </div>
+    </section>
+
+    <section id="numbers" class="tab"><div class="card"><h3>الأرقام المرتبطة</h3><ul id="numsList"></ul></div></section>
+    <section id="stats" class="tab"><div class="card"><h3>إحصائيات التشغيل</h3><pre id="statsRaw"></pre></div></section>
+
+    <section id="cmds" class="tab">
+      <div class="card">
+        <h3>إضافة أمر مخصص</h3>
+        <input id="cmdName" placeholder="اسم الأمر (بدون نقطة)" />
+        <input id="cmdReply" placeholder="الرد" />
+        <button class="primary" onclick="addCmd()">حفظ الأمر</button>
+        <pre id="cmdList" style="margin-top:12px"></pre>
+      </div>
+    </section>
+
+    <section id="auto" class="tab">
+      <div class="card">
+        <h3>الردود التلقائية</h3>
+        <input id="arKey" placeholder="الكلمة" />
+        <input id="arVal" placeholder="الرد التلقائي" />
+        <button class="primary" onclick="addAuto()">حفظ الرد</button>
+        <pre id="autoList" style="margin-top:12px"></pre>
+      </div>
+    </section>
+
+    <section id="guard" class="tab">
+      <div class="card">
+        <h3>إعدادات الحماية</h3>
+        <label><input type="checkbox" id="antiLink" style="width:auto" /> منع الروابط في الجروبات</label><br/>
+        <label><input type="checkbox" id="antiSpam" style="width:auto" /> منع السبام</label>
+        <button class="primary" onclick="saveGuard()">حفظ الحماية</button>
+      </div>
+    </section>
+
+    <section id="games" class="tab">
+      <div class="card"><h3>الألعاب المتاحة</h3><p>• <b>.حزره [1-10]</b> — لعبة تخمين الأرقام داخل الشات.</p></div>
+    </section>
+  </main>
+</div>
+<script>
+let STATE = {};
+function openTab(id, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el) el.classList.add('active');
+}
+async function refresh(){
+  STATE = await fetch('/api/state').then(r=>r.json());
+  document.getElementById('st').textContent = STATE.status + (STATE.cooldownSec ? ' ('+STATE.cooldownSec+'s)' : '');
+  document.getElementById('msgs').textContent = STATE.stats.msgCount;
+  document.getElementById('cmdsCnt').textContent = STATE.stats.cmdCount;
+  if(STATE.latestPairCode) document.getElementById('code').textContent = STATE.latestPairCode;
+  document.getElementById('err').textContent = STATE.lastError || '';
+  document.getElementById('pairBtn').disabled = STATE.cooldownSec > 0;
+  document.getElementById('numsList').innerHTML = (STATE.config.numbers||[]).map(n=>'<li>'+n+'</li>').join('') || '<li>لا يوجد رقم مرتبط بعد</li>';
+  document.getElementById('statsRaw').textContent = JSON.stringify(STATE.stats, null, 2);
+  document.getElementById('cmdList').textContent = JSON.stringify(STATE.commands, null, 2);
+  document.getElementById('autoList').textContent = JSON.stringify(STATE.config.autoReplies || {}, null, 2);
+  document.getElementById('antiLink').checked = !!STATE.config.antiLink;
+  document.getElementById('antiSpam').checked = !!STATE.config.antiSpam;
+}
+async function pair(){
+  const phone = document.getElementById('phone').value.trim();
+  const r = await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})}).then(x=>x.json());
+  if(!r.ok) document.getElementById('err').textContent = r.error || 'خطأ';
+  refresh();
+}
+async function addCmd(){
+  await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:cmdName.value.trim(),reply:cmdReply.value.trim()})});
+  cmdName.value=''; cmdReply.value=''; refresh();
+}
+async function addAuto(){
+  const autoReplies = { ...(STATE.config.autoReplies||{}) };
+  if(arKey.value.trim() && arVal.value.trim()) autoReplies[arKey.value.trim()] = arVal.value.trim();
+  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({autoReplies})});
+  arKey.value=''; arVal.value=''; refresh();
+}
+async function saveGuard(){
+  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({antiLink:antiLink.checked,antiSpam:antiSpam.checked})});
+  refresh();
+}
+refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>
