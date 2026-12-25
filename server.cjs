@@ -44,7 +44,7 @@ function saveCustomCommand(name, reply) {
 }
 
 async function startZenix(phoneForPair = null) {
-  if (pairInFlight) return { ok: false, error: "pair_in_flight" };
+  if (pairInFlight) { pairInFlight = false; }
   const now = Date.now();
   if (phoneForPair && now < pairCooldownUntil) {
     const sec = Math.ceil((pairCooldownUntil - now) / 1000);

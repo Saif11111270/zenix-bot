@@ -3,138 +3,246 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ZENIX — لوحة التحكم الكاملة</title>
+  <title>ZENIX — لوحة التحكم</title>
   <style>
-    :root{--bg:#07090f;--panel:#111625;--line:#222b45;--accent:#7c3aed;--text:#f3f4f6;--muted:#9ca3af}
-    *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:var(--bg);color:var(--text)}
-    .app{display:flex;min-height:100vh}
-    .side{width:220px;background:#0c101b;border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
-    .brand{font-size:20px;font-weight:800;color:#a78bfa;margin-bottom:10px}
-    .nav{background:transparent;color:var(--muted);border:1px solid transparent;padding:10px 12px;border-radius:10px;text-align:right;cursor:pointer;font-size:14px}
-    .nav.active,.nav:hover{background:var(--panel);color:#fff;border-color:var(--line)}
-    .main{flex:1;padding:20px;max-width:900px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-    input,button{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font-size:14px;margin-top:8px}
-    input{background:#090d16;color:#fff}
-    button.primary{background:var(--accent);border:none;color:#fff;font-weight:700;cursor:pointer}
-    .code{font-size:28px;font-weight:800;letter-spacing:4px;color:#a78bfa;text-align:center;padding:12px}
-    .tab{display:none}.tab.active{display:block}
-    @media(max-width:720px){.app{flex-direction:column}.side{width:100%;flex-direction:row;overflow-x:auto;border-left:none;border-bottom:1px solid var(--line)}.nav{white-space:nowrap}}
+    :root{
+      --bg:#06070a;
+      --panel:#0e1017;
+      --panel2:#151924;
+      --gold:#d4af37;
+      --gold2:#f5d77f;
+      --line:rgba(212,175,55,.22);
+      --text:#f8fafc;
+      --muted:#94a3b8;
+      --ok:#22c55e;
+      --err:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:radial-gradient(circle at top,#1a1507 0%,var(--bg) 55%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .topbar{
+      position:sticky;top:0;z-index:10;
+      background:rgba(6,7,10,.92);backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+      padding:12px 16px;
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    }
+    .brand{
+      font-weight:900;font-size:20px;letter-spacing:1px;
+      background:linear-gradient(90deg,var(--gold),var(--gold2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      white-space:nowrap;
+    }
+    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex:1}
+    .tab-btn{
+      background:var(--panel);color:var(--muted);
+      border:1px solid var(--line);border-radius:999px;
+      padding:8px 14px;font-size:13px;font-weight:700;
+      cursor:pointer;white-space:nowrap;transition:.2s;
+    }
+    .tab-btn.active,.tab-btn:hover{
+      background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(245,215,127,.08));
+      color:var(--gold2);border-color:var(--gold);
+    }
+    .wrap{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+    @media(max-width:600px){.grid{grid-template-columns:1fr}}
+    .card{
+      background:linear-gradient(180deg,var(--panel2),var(--panel));
+      border:1px solid var(--line);border-radius:18px;
+      padding:18px;margin-bottom:14px;
+      box-shadow:0 12px 30px rgba(0,0,0,.45);
+    }
+    .label{color:var(--muted);font-size:12px;margin-bottom:6px}
+    .val{font-size:20px;font-weight:800;color:var(--gold2)}
+    input{
+      width:100%;padding:14px 16px;border-radius:14px;
+      border:1px solid var(--line);background:#07090e;color:#fff;
+      font-size:16px;outline:none;margin-bottom:12px;
+    }
+    input:focus{border-color:var(--gold)}
+    .btn{
+      width:100%;padding:14px;border-radius:14px;border:none;
+      background:linear-gradient(135deg,var(--gold),var(--gold2));
+      color:#090a0f;font-size:15px;font-weight:900;cursor:pointer;
+    }
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .code-box{
+      margin-top:14px;background:#07090e;border:1px dashed var(--gold);
+      border-radius:14px;padding:16px;text-align:center;
+      font-size:30px;font-weight:900;letter-spacing:6px;color:var(--gold2);
+    }
+    .msg{margin-top:10px;font-size:13px;min-height:20px;color:var(--muted)}
+    .msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+    pre{
+      background:#07090e;border:1px solid var(--line);border-radius:12px;
+      padding:12px;overflow:auto;font-size:12px;color:#e2e8f0;
+    }
+    .pane{display:none}.pane.active{display:block}
   </style>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
+  <header class="topbar">
     <div class="brand">⚡ ZENIX</div>
-    <button class="nav active" onclick="openTab('home',this)">الرئيسية</button>
-    <button class="nav" onclick="openTab('setup',this)">التنصيب والربط</button>
-    <button class="nav" onclick="openTab('numbers',this)">الأرقام</button>
-    <button class="nav" onclick="openTab('stats',this)">الإحصائيات</button>
-    <button class="nav" onclick="openTab('cmds',this)">الأوامر</button>
-    <button class="nav" onclick="openTab('auto',this)">الردود التلقائية</button>
-    <button class="nav" onclick="openTab('guard',this)">الحماية</button>
-    <button class="nav" onclick="openTab('games',this)">الألعاب</button>
-  </aside>
-  <main class="main">
-    <section id="home" class="tab active">
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="showPane('home',this)">الرئيسية</button>
+      <button class="tab-btn" onclick="showPane('link',this)">الربط</button>
+      <button class="tab-btn" onclick="showPane('numbers',this)">الأرقام</button>
+      <button class="tab-btn" onclick="showPane('guard',this)">الحماية</button>
+      <button class="tab-btn" onclick="showPane('cmds',this)">الأوامر</button>
+      <button class="tab-btn" onclick="showPane('stats',this)">الإحصائيات</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="home" class="pane active">
       <div class="grid">
-        <div class="card"><div style="color:var(--muted)">الحالة</div><h3 id="st">-</h3></div>
-        <div class="card"><div style="color:var(--muted)">الرسائل</div><h3 id="msgs">0</h3></div>
-        <div class="card"><div style="color:var(--muted)">الأوامر</div><h3 id="cmdsCnt">0</h3></div>
+        <div class="card"><div class="label">حالة البوت</div><div class="val" id="st">-</div></div>
+        <div class="card"><div class="label">الرسائل</div><div class="val" id="msgs">0</div></div>
+        <div class="card"><div class="label">الأوامر</div><div class="val" id="cmdsCnt">0</div></div>
       </div>
-      <div class="card"><b>كود الربط الحالي:</b><div class="code" id="code">--------</div><div id="err" style="color:#f87171"></div></div>
-    </section>
-
-    <section id="setup" class="tab">
       <div class="card">
-        <h3>ربط رقم واتساب</h3>
-        <input id="phone" placeholder="مثال: 201279712980" />
-        <button class="primary" id="pairBtn" onclick="pair()">توليد كود الربط</button>
+        <div class="label">كود الربط النشط</div>
+        <div class="code-box" id="homeCode">--------</div>
+        <div class="msg" id="homeErr"></div>
       </div>
     </section>
 
-    <section id="numbers" class="tab"><div class="card"><h3>الأرقام المرتبطة</h3><ul id="numsList"></ul></div></section>
-    <section id="stats" class="tab"><div class="card"><h3>إحصائيات التشغيل</h3><pre id="statsRaw"></pre></div></section>
-
-    <section id="cmds" class="tab">
+    <section id="link" class="pane">
       <div class="card">
-        <h3>إضافة أمر مخصص</h3>
+        <h3 style="margin:0 0 12px;color:var(--gold2)">ربط رقم واتساب بكود</h3>
+        <input id="phone" value="201279712980" placeholder="مثال: 201279712980" />
+        <button class="btn" id="pairBtn" onclick="doPair()">توليد كود الربط</button>
+        <div class="code-box" id="pairCode">--------</div>
+        <div class="msg" id="pairMsg">جاهز لإرسال الطلب...</div>
+      </div>
+    </section>
+
+    <section id="numbers" class="pane">
+      <div class="card"><h3 style="margin:0 0 10px;color:var(--gold2)">الأرقام المرتبطة</h3><pre id="numsBox">[]</pre></div>
+    </section>
+
+    <section id="guard" class="pane">
+      <div class="card">
+        <h3 style="margin:0 0 12px;color:var(--gold2)">إعدادات الحماية</h3>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+          <input type="checkbox" id="antiLink" style="width:auto;margin:0" /> منع الروابط في الجروبات
+        </label>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+          <input type="checkbox" id="antiSpam" style="width:auto;margin:0" /> منع السبام
+        </label>
+        <button class="btn" onclick="saveGuard()">حفظ الإعدادات</button>
+      </div>
+    </section>
+
+    <section id="cmds" class="pane">
+      <div class="card">
+        <h3 style="margin:0 0 12px;color:var(--gold2)">إضافة أمر مخصص</h3>
         <input id="cmdName" placeholder="اسم الأمر (بدون نقطة)" />
         <input id="cmdReply" placeholder="الرد" />
-        <button class="primary" onclick="addCmd()">حفظ الأمر</button>
-        <pre id="cmdList" style="margin-top:12px"></pre>
+        <button class="btn" onclick="saveCmd()">حفظ الأمر</button>
+        <pre id="cmdsBox" style="margin-top:12px">{}</pre>
       </div>
     </section>
 
-    <section id="auto" class="tab">
-      <div class="card">
-        <h3>الردود التلقائية</h3>
-        <input id="arKey" placeholder="الكلمة" />
-        <input id="arVal" placeholder="الرد التلقائي" />
-        <button class="primary" onclick="addAuto()">حفظ الرد</button>
-        <pre id="autoList" style="margin-top:12px"></pre>
-      </div>
-    </section>
-
-    <section id="guard" class="tab">
-      <div class="card">
-        <h3>إعدادات الحماية</h3>
-        <label><input type="checkbox" id="antiLink" style="width:auto" /> منع الروابط في الجروبات</label><br/>
-        <label><input type="checkbox" id="antiSpam" style="width:auto" /> منع السبام</label>
-        <button class="primary" onclick="saveGuard()">حفظ الحماية</button>
-      </div>
-    </section>
-
-    <section id="games" class="tab">
-      <div class="card"><h3>الألعاب المتاحة</h3><p>• <b>.حزره [1-10]</b> — لعبة تخمين الأرقام داخل الشات.</p></div>
+    <section id="stats" class="pane">
+      <div class="card"><h3 style="margin:0 0 10px;color:var(--gold2)">إحصائيات التشغيل</h3><pre id="statsBox">{}</pre></div>
     </section>
   </main>
-</div>
-<script>
-let STATE = {};
-function openTab(id, el){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if(el) el.classList.add('active');
-}
-async function refresh(){
-  STATE = await fetch('/api/state').then(r=>r.json());
-  document.getElementById('st').textContent = STATE.status + (STATE.cooldownSec ? ' ('+STATE.cooldownSec+'s)' : '');
-  document.getElementById('msgs').textContent = STATE.stats.msgCount;
-  document.getElementById('cmdsCnt').textContent = STATE.stats.cmdCount;
-  if(STATE.latestPairCode) document.getElementById('code').textContent = STATE.latestPairCode;
-  document.getElementById('err').textContent = STATE.lastError || '';
-  document.getElementById('pairBtn').disabled = STATE.cooldownSec > 0;
-  document.getElementById('numsList').innerHTML = (STATE.config.numbers||[]).map(n=>'<li>'+n+'</li>').join('') || '<li>لا يوجد رقم مرتبط بعد</li>';
-  document.getElementById('statsRaw').textContent = JSON.stringify(STATE.stats, null, 2);
-  document.getElementById('cmdList').textContent = JSON.stringify(STATE.commands, null, 2);
-  document.getElementById('autoList').textContent = JSON.stringify(STATE.config.autoReplies || {}, null, 2);
-  document.getElementById('antiLink').checked = !!STATE.config.antiLink;
-  document.getElementById('antiSpam').checked = !!STATE.config.antiSpam;
-}
-async function pair(){
-  const phone = document.getElementById('phone').value.trim();
-  const r = await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})}).then(x=>x.json());
-  if(!r.ok) document.getElementById('err').textContent = r.error || 'خطأ';
-  refresh();
-}
-async function addCmd(){
-  await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:cmdName.value.trim(),reply:cmdReply.value.trim()})});
-  cmdName.value=''; cmdReply.value=''; refresh();
-}
-async function addAuto(){
-  const autoReplies = { ...(STATE.config.autoReplies||{}) };
-  if(arKey.value.trim() && arVal.value.trim()) autoReplies[arKey.value.trim()] = arVal.value.trim();
-  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({autoReplies})});
-  arKey.value=''; arVal.value=''; refresh();
-}
-async function saveGuard(){
-  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({antiLink:antiLink.checked,antiSpam:antiSpam.checked})});
-  refresh();
-}
-refresh(); setInterval(refresh, 3000);
-</script>
+
+  <script>
+    let STATE = {};
+    function showPane(id, el){
+      document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if(el) el.classList.add('active');
+    }
+    async function refresh(){
+      try{
+        const r = await fetch('/api/state');
+        STATE = await r.json();
+        document.getElementById('st').textContent = STATE.status + (STATE.cooldownSec ? ` (${STATE.cooldownSec}s)` : '');
+        document.getElementById('msgs').textContent = STATE.stats?.msgCount ?? 0;
+        document.getElementById('cmdsCnt').textContent = STATE.stats?.cmdCount ?? 0;
+        const code = STATE.latestPairCode || '--------';
+        document.getElementById('homeCode').textContent = code;
+        document.getElementById('pairCode').textContent = code;
+        const err = STATE.lastError || '';
+        document.getElementById('homeErr').textContent = err;
+        document.getElementById('homeErr').className = 'msg ' + (err ? 'err' : '');
+        document.getElementById('numsBox').textContent = JSON.stringify(STATE.config?.numbers || [], null, 2);
+        document.getElementById('statsBox').textContent = JSON.stringify(STATE.stats || {}, null, 2);
+        document.getElementById('cmdsBox').textContent = JSON.stringify(STATE.commands || {}, null, 2);
+        document.getElementById('antiLink').checked = !!STATE.config?.antiLink;
+        document.getElementById('antiSpam').checked = !!STATE.config?.antiSpam;
+      }catch(e){
+        document.getElementById('st').textContent = 'offline';
+      }
+    }
+    async function doPair(){
+      const btn = document.getElementById('pairBtn');
+      const msg = document.getElementById('pairMsg');
+      const phone = document.getElementById('phone').value.replace(/\D/g,'');
+      if(phone.length < 8){ msg.textContent = 'اكتب رقم صحيح بكود الدولة'; msg.className = 'msg err'; return; }
+      btn.disabled = true;
+      msg.textContent = 'جاري إرسال طلب الكود إلى واتساب...';
+      msg.className = 'msg';
+      try{
+        const res = await fetch('/api/pair',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({phone})
+        });
+        const data = await res.json();
+        if(data.ok && data.code){
+          document.getElementById('pairCode').textContent = data.code;
+          document.getElementById('homeCode').textContent = data.code;
+          msg.textContent = 'تم توليد الكود بنجاح، أدخله في واتساب الآن.';
+          msg.className = 'msg ok';
+        }else{
+          msg.textContent = data.error || 'تعذر توليد الكود (حاول بعد قليل)';
+          msg.className = 'msg err';
+        }
+      }catch(e){
+        msg.textContent = 'خطأ في الاتصال بالسيرفر: ' + e.message;
+        msg.className = 'msg err';
+      }finally{
+        btn.disabled = false;
+        refresh();
+      }
+    }
+    async function saveGuard(){
+      await fetch('/api/config',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          antiLink:document.getElementById('antiLink').checked,
+          antiSpam:document.getElementById('antiSpam').checked
+        })
+      });
+      refresh();
+    }
+    async function saveCmd(){
+      const name = document.getElementById('cmdName').value.trim();
+      const reply = document.getElementById('cmdReply').value.trim();
+      if(!name || !reply) return;
+      await fetch('/api/command',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,reply})
+      });
+      document.getElementById('cmdName').value='';
+      document.getElementById('cmdReply').value='';
+      refresh();
+    }
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
 </body>
 </html>
