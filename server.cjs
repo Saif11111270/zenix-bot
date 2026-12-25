@@ -37,6 +37,11 @@ let msgCount = 0;
 let cmdCount = 0;
 const spamMap = new Map();
 
+function deleteCustomCommand(name) {
+  const cmds = readJson(PLUGINS_FILE, {});
+  delete cmds[name];
+  writeJson(PLUGINS_FILE, cmds);
+}
 function saveCustomCommand(name, reply) {
   const cmds = readJson(PLUGINS_FILE, {});
   cmds[name] = reply;
@@ -166,6 +171,55 @@ async function startZenix(phoneForPair = null) {
     const cmd = (cmdRaw || "").toLowerCase();
     const arg = rest.join(" ");
 
+    if (cmd === "قائمة_الاوامر" || cmd === "cmds") {
+      const custom = readJson(PLUGINS_FILE, {});
+      const keys = Object.keys(custom);
+      await sock.sendMessage(from, { text: keys.length ? "📜 الأوامر المخصصة:\n• " + keys.map(k => "." + k).join("\n• ") : "لا توجد أوامر مخصصة بعد." });
+      return;
+    }
+    if (cmd === "حذف_امر") {
+      const key = (arg || "").trim().toLowerCase();
+      if (!key) return sock.sendMessage(from, { text: "الصيغة: .حذف_امر مفتاح" });
+      deleteCustomCommand(key);
+      await sock.sendMessage(from, { text: "🗑️ تم حذف الأمر ." + key });
+      return;
+    }
+    if (cmd === "وقت" || cmd === "uptime") {
+      const sec = Math.floor(process.uptime());
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      await sock.sendMessage(from, { text: `⏱️ مدة التشغيل: ${h}س ${m}د ${s}ث | الحالة: ${status}` });
+      return;
+    }
+    if (cmd === "نرد" || cmd === "dice") {
+      const n = Math.floor(Math.random() * 6) + 1;
+      await sock.sendMessage(from, { text: `🎲 النرد: ${n}` });
+      return;
+    }
+    if (cmd === "روليت") {
+      const pool = arg ? arg.split(/[,،|]/).map(x => x.trim()).filter(Boolean) : [];
+      const mentioned = m.message.extendedTextMessage?.contextInfo?.mentionedJid || [];
+      if (mentioned.length) {
+        const pick = mentioned[Math.floor(Math.random() * mentioned.length)];
+        await sock.sendMessage(from, { text: `🎯 وقع الاختيار على @${pick.split("@")[0]}`, mentions: [pick] });
+        return;
+      }
+      if (pool.length) {
+        await sock.sendMessage(from, { text: `🎯 الاختيار: ${pool[Math.floor(Math.random() * pool.length)]}` });
+        return;
+      }
+      await sock.sendMessage(from, { text: "اكتب: .روليت خيار1 | خيار2 أو اعمل منشن لأشخاص." });
+      return;
+    }
+    if (cmd === "تحدي") {
+      const challenges = [
+        "اكتب اسم أكلة نفسك فيها دلوقتي في 3 ثواني.",
+        "ابعث أطرف إيموجي بيعبر عن مودك اليوم.",
+        "احكِ جملة واحدة من فيلم أو أغنية بتحبها.",
+        "غيّر اسمك المستعار في الجروب لمدة ساعة (لو تحب)."
+      ];
+      await sock.sendMessage(from, { text: `🔥 تحدي: ${challenges[Math.floor(Math.random() * challenges.length)]}` });
+      return;
+    }
     if (cmd === "منيو" || cmd === "menu" || cmd === "اوامر") {
       await sock.sendMessage(from, {
         text:
@@ -265,6 +319,13 @@ const server = http.createServer(async (req, res) => {
     writeJson(CONFIG_FILE, cfg);
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, config: cfg }));
+    return;
+  }
+  if (req.method === "DELETE" && req.url.startsWith("/api/command/")) {
+    const key = decodeURIComponent(req.url.replace("/api/command/", "")).toLowerCase();
+    deleteCustomCommand(key);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, commands: readJson(PLUGINS_FILE, {}) }));
     return;
   }
   if (req.method === "POST" && req.url === "/api/command") {
