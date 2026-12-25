@@ -125,7 +125,7 @@ async function startZenix(phoneForPair = null) {
       const em = String(e?.message || e);
       lastError = em;
       if (em.includes("rate-overlimit") || em.includes("429") || em.includes("428")) {
-        pairCooldownUntil = Date.now() + 15 * 60 * 1000;
+        pairCooldownUntil = Date.now() + 5 * 60 * 1000;
       }
       return { ok: false, error: em };
     }
